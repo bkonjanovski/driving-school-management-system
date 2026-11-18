@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { LayoutDashboard, Users, GraduationCap, CarFront, BookOpen, ArrowUpRight, Plus, Search, LogOut, CalendarDays, Pencil } from 'lucide-react'
 import { configured, database } from '../lib/db'
 import CandidateCard from './candidate-card'
-import { save, signIn, signOut } from './actions'
+import { changePassword, recover, save, signIn, signOut } from './actions'
 
 const tabs = {
   overview: { label: 'Преглед', singular: '', icon: LayoutDashboard },
@@ -33,7 +33,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const view = typeof p.view === 'string' && Object.hasOwn(tabs, p.view) ? p.view as Tab : 'overview'
   const db = configured ? await database() : null
   const user = db ? (await db.auth.getUser()).data.user : null
-  if (db && !user) return <main className="login"><Brand/><h1>Најава</h1>{p.error && <p role="alert">Проверете ги е-поштата и лозинката.</p>}<form action={signIn}><label>Е-пошта<input name="email" type="email" required autoComplete="username"/></label><label>Лозинка<input name="password" type="password" required autoComplete="current-password"/></label><button className="primary">Најави се</button></form></main>
+  if (db && !user && p.recover) return <main className="login"><Brand/><h1>Постави лозинка</h1>{p.recover==='sent' ? <p role="status">Ако сметката е активна, ќе добиете е-пошта со врска за поставување лозинка. Отворете ја во истиот прелистувач.</p> : <form action={recover}><label>Е-пошта<input name="email" type="email" required autoComplete="email"/></label><button className="primary">Испрати врска</button></form>}<Link href="/">Назад на најава</Link></main>
+  if (db && user && p.password) return <main className="login"><Brand/><h1>Нова лозинка</h1>{p.error && <p role="alert">Лозинката не е променета. Обидете се повторно.</p>}<form action={changePassword}><label>Лозинка<input name="password" type="password" required minLength={12} autoComplete="new-password"/></label><button className="primary">Зачувај лозинка</button></form></main>
+  if (db && !user) return <main className="login"><Brand/><h1>Најава</h1>{p.error && <p role="alert">Проверете ги е-поштата и лозинката.</p>}<form action={signIn}><label>Е-пошта<input name="email" type="email" required autoComplete="username"/></label><label>Лозинка<input name="password" type="password" required autoComplete="current-password"/></label><button className="primary">Најави се</button></form><Link href="/?recover=1">Постави или заборавена лозинка</Link></main>
   if (db && user) {
     const member = await db.from('school_members').select('user_id').eq('user_id', user.id).maybeSingle()
     if (!member.data) return <main className="login"><Brand/><h1>Пристап до системот</h1><p>Оваа сметка нема пристап до авто школата.</p><form action={signOut}><button className="primary">Одјави се</button></form></main>

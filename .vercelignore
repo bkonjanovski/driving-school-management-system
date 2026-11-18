@@ -1,0 +1,10 @@
+.git
+.github
+.next
+.npm-cache
+.tools
+node_modules
+supabase
+scripts
+logo.jpg
+.env.local

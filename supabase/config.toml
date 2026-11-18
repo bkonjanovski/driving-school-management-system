@@ -1,0 +1,7 @@
+[auth]
+site_url = "https://driving-school-management-system.vercel.app"
+additional_redirect_urls = [
+  "https://driving-school-management-system.vercel.app/auth/recover",
+  "http://localhost:3000/auth/recover"
+]
+enable_signup = false

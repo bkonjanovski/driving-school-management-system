@@ -25,6 +25,6 @@ export default async function CandidateCard({ id }: { id: string }) {
       ['Возило',row.vehicles ? row.vehicles.name+' · '+row.vehicles.registration : null],
     ].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
     <h2>Евиденција за обука</h2>
-    {history.error ? <p role="alert">Евиденцијата не може да се вчита.</p> : history.data?.length ? <div className="tableWrap"><table><thead><tr><th>Датум</th><th>Обукa</th><th>Минути</th><th>Забелешка</th></tr></thead><tbody>{history.data.map(r=><tr key={r.id}><td>{new Intl.DateTimeFormat('mk',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(r.lesson_date+'T00:00:00Z'))}</td><td>{kinds[r.kind]}</td><td>{r.minutes}</td><td>{r.notes || '—'}</td></tr>)}</tbody></table></div> : <p>Нема внесени записи за обука.</p>}
+    {history.error ? <p role="alert">Евиденцијата не може да се вчита.</p> : history.data?.length ? <div className="tableWrap"><table><thead><tr><th>Датум</th><th>Обука</th><th>Минути</th><th>Забелешка</th></tr></thead><tbody>{history.data.map(r=><tr key={r.id}><td>{new Intl.DateTimeFormat('mk',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(r.lesson_date+'T00:00:00Z'))}</td><td>{kinds[r.kind]}</td><td>{r.minutes}</td><td>{r.notes || '—'}</td></tr>)}</tbody></table></div> : <p>Нема внесени записи за обука.</p>}
   </main>
 }

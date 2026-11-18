@@ -3,6 +3,7 @@ import './style.css'
 
 export const metadata = {
   title: 'Авто школа Старс Инженеринг',
+  icons: { icon: '/branding/favicon.ico' },
   description: 'Систем за управување со авто школа',
 }
 

@@ -12,3 +12,6 @@ next-env.d.ts
 .npm-cache/
 .tools/
 stars-db-check.mjs
+supabase/.temp/
+.vercel
+.env*

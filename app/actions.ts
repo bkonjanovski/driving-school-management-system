@@ -1,6 +1,7 @@
 ﻿'use server'
 
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { database, configured } from '../lib/db'
 
 const destinations = { candidates: 'кандидати', instructors: 'инструктори', vehicles: 'возила', lessons: 'обука' } as const
@@ -11,6 +12,24 @@ export async function signIn(form: FormData) {
   const db = await database()
   const { error } = await db.auth.signInWithPassword({ email: read(form, 'email'), password: String(form.get('password') ?? '') })
   redirect(error ? '/?error=login' : '/')
+}
+
+export async function recover(form: FormData) {
+  if (!configured) redirect('/')
+  const origin = process.env.NEXT_PUBLIC_APP_URL ?? (await headers()).get('origin')
+  if (!origin) redirect('/?recover=1&error=login')
+  const db = await database()
+  await db.auth.resetPasswordForEmail(read(form, 'email'), { redirectTo: new URL('/auth/recover', origin).toString() })
+  redirect('/?recover=sent')
+}
+
+export async function changePassword(form: FormData) {
+  if (!configured) redirect('/')
+  const password = String(form.get('password') ?? '')
+  if (password.length < 12) redirect('/?password=1&error=password')
+  const db = await database()
+  const { error } = await db.auth.updateUser({ password })
+  redirect(error ? '/?password=1&error=password' : '/')
 }
 
 export async function signOut() {
