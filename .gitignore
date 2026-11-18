@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.mdb
+*.mde
+*.ldb
+*.rar
+.npm-cache/
+.tools/
+stars-db-check.mjs
