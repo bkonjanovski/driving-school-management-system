@@ -1,8 +1,9 @@
 ﻿import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { LayoutDashboard, Users, GraduationCap, CarFront, BookOpen, ArrowUpRight, Plus, Search, LogOut, CalendarDays, Pencil } from 'lucide-react'
+import { LayoutDashboard, Users, GraduationCap, CarFront, BookOpen, ArrowUpRight, Plus, Search, LogOut, CalendarDays, CalendarClock, Pencil } from 'lucide-react'
 import { configured, database } from '../lib/db'
 import CandidateCard from './candidate-card'
+import Schedule from './schedule'
 import { changePassword, recover, save, signIn, signOut } from './actions'
 
 const tabs = {
@@ -10,19 +11,20 @@ const tabs = {
   candidates: { label: 'Кандидати', singular: 'кандидат', icon: Users },
   instructors: { label: 'Инструктори', singular: 'инструктор', icon: GraduationCap },
   vehicles: { label: 'Возила', singular: 'возило', icon: CarFront },
+  appointments: { label: 'Распоред', singular: 'термин', icon: CalendarClock },
   lessons: { label: 'Дневник за обука', singular: 'запис за обука', icon: BookOpen },
 }
 const statuses: Record<string, string> = { registered:'Запишан', training:'На обука', completed:'Завршил', archived:'Архивиран' }
 const kinds: Record<string, string> = { theory:'Теоретска', practical:'Практична', additional:'Дополнителна', mock:'Пробен тест' }
 type Tab = keyof typeof tabs
-type Entity = Exclude<Tab, 'overview'>
+type Entity = Exclude<Tab, 'overview' | 'appointments'>
 type Row = Record<string, string | number | null>; type ListRow = Row & { candidates?: Row | null }
 type Params = Record<string, string | string[] | undefined>
 const yearNow = () => new Intl.DateTimeFormat('mk', {year:'numeric',timeZone:'Europe/Skopje'}).format(new Date())
 const formatDate = (date: string) => new Intl.DateTimeFormat('mk', {dateStyle:'medium',timeZone:'UTC'}).format(new Date(date + 'T00:00:00Z'))
 const fullName = (r: Row) => [r.first_name,r.last_name].filter(Boolean).join(' ')
 const code = (r: Row) => r.legacy_code || (r.registration_year && r.registration_number ? r.registration_year + '/' + r.registration_number : '—')
-const sections = Object.keys(tabs).filter(k => k !== 'overview') as Entity[]
+const sections = Object.keys(tabs).filter(k => k !== 'overview' && k !== 'appointments') as Entity[]
 
 function Brand() {
   return <Link href="/" className="brand"><img src="/stars.jpg" alt="" width="75" height="40" /><span>Авто школа<br/><strong>Старс Инженеринг</strong></span></Link>
@@ -40,6 +42,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     const member = await db.from('school_members').select('user_id').eq('user_id', user.id).maybeSingle()
     if (!member.data) return <main className="login"><Brand/><h1>Пристап до системот</h1><p>Оваа сметка нема пристап до авто школата.</p><form action={signOut}><button className="primary">Одјави се</button></form></main>
   }
+
+  const navigation = <aside className="sidebar">
+    <Brand/>
+    <nav aria-label="Главна навигација">{Object.entries(tabs).map(([key,{label,icon:Icon}]) => <Link key={key} href={key==='overview'?'/':'/?view='+key} aria-current={view===key?'page':undefined}><Icon size={19}/>{label}</Link>)}</nav>
+    {user && <form action={signOut} className="logout"><button><LogOut size={17}/> Одјави се</button></form>}
+  </aside>
+  const header = <header className="top"><span>Авто школа Старс Инженеринг</span><span className="year"><CalendarDays size={16}/> {yearNow()}</span></header>
+  if (view === 'appointments') return <div className="shell">{navigation}<div className="workspace">{header}<main><Schedule db={db} params={p}/></main></div></div>
 
   if (db && view === 'candidates' && typeof p.card === 'string') return <CandidateCard id={p.card}/>
   const counts = await Promise.all(sections.map(async table => db ? (await db.from(table).select('id', { head:true,count:'exact' })).count : 0))
@@ -80,13 +90,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
 
 
   return <div className="shell">
-    <aside className="sidebar">
-      <Brand/>
-      <nav aria-label="Главна навигација">{Object.entries(tabs).map(([key,{label,icon:Icon}]) => <Link key={key} href={key==='overview'?'/':'/?view='+key} aria-current={view===key?'page':undefined}><Icon size={19}/>{label}</Link>)}</nav>
-      {user && <form action={signOut} className="logout"><button><LogOut size={17}/> Одјави се</button></form>}
-    </aside>
-    <div className="workspace">
-      <header className="top"><span>Авто школа Старс Инженеринг</span><span className="year"><CalendarDays size={16}/> {yearNow()}</span></header>
+    {navigation}
+    <div className="workspace">{header}
       <main>
         <div className="heading"><div><h1>{tabs[view].label}</h1>{view==='overview' && <p>Кандидати, инструктори, возила и евиденција за обука.</p>}</div>
           {db && <Link className="primary" href={'/?view='+(view==='overview'?'candidates':view)+'&new=1'}><Plus size={18}/>{view==='overview' || view==='candidates' ? 'Нов кандидат' : view==='vehicles' ? 'Ново возило' : 'Нов '+tabs[view].singular}</Link>}

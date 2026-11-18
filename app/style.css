@@ -5,3 +5,5 @@
 @media print{.sidebar,.top,.heading,.metrics,.filters,.actions,.pagination,.notice,.panelHead a,.no-print{display:none!important}.shell{display:block}.workspace main{padding:0}.panel{border:0}.print-only{display:block}}
 .lookup{margin-bottom:16px}.lookup label{font-size:14px;font-weight:600}
 .candidate-card{max-width:850px;margin:32px auto;padding:25px;background:white;border:1px solid var(--line);border-radius:13px}.candidate-card header{display:flex;align-items:center;gap:16px;margin:24px 0}.candidate-card img{object-fit:contain}.candidate-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px;margin-bottom:24px}.candidate-card dt{color:var(--muted);font-size:13px}.candidate-card dd{margin:5px 0 0}.candidate-card h2{margin-bottom:12px}.candidate-card td:last-child{white-space:normal}@media print{.candidate-card{border:0;margin:0;padding:0;max-width:none}.candidate-card tr{break-inside:avoid}}
+.scheduleHead,.scheduleDays{flex-wrap:wrap}.scheduleDays{display:flex;align-items:center;gap:14px}
+.training-totals>div{padding:12px;background:var(--paper);border-radius:8px}
